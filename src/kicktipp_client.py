@@ -389,7 +389,17 @@ def sync_tips(
     with KicktippSession(group, username, password) as session:
         matches = session.list_all_matches()
         if not matches:
-            return ["Keine Spiele auf der Tippabgabe-Seite gefunden."]
+            messages.append("Keine Spiele auf der Tippabgabe-Seite gefunden.")
+            messages.append(f"DEBUG URL: {session.page.url}")
+            messages.append(f"DEBUG Seitentitel: {session.page.title()}")
+            messages.append("DEBUG Button-/Submit-Elemente auf der Seite:")
+            messages.extend(f"  DEBUG-BTN: {b}" for b in session.debug_buttons())
+            b64 = session.screenshot_base64()
+            if b64:
+                messages.append("DEBUG-SCREENSHOT-B64-START")
+                messages.append(b64)
+                messages.append("DEBUG-SCREENSHOT-B64-END")
+            return messages
 
         for match in matches:
             home_team, away_team = match["home_team"], match["away_team"]
