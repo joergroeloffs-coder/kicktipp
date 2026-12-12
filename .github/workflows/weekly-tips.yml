@@ -1,12 +1,11 @@
 name: Kicktipp Taeglicher Tipp-Abgleich
 
 on:
-  schedule:
-    # Taeglich um 06:00 UTC (~7-8 Uhr deutsche Zeit): berechnet alle Spiele
-    # neu und korrigiert bereits gesetzte Tipps, falls sich die Prognose
-    # (Form, Tabelle, Quoten) seit dem letzten Lauf geaendert hat. Spiele
-    # nach Anpfiff sind von Kicktipp gesperrt und werden nie angefasst.
-    - cron: "0 6 * * *"
+  # Kein taeglicher Cron mehr: Kicktipp blockiert automatisierten Login per
+  # Cloudflare-Bot-Check (siehe PR #25/#26). Die taegliche Tipp-Berechnung
+  # laeuft stattdessen ueber eine Claude-Routine, die email_tips.py per
+  # E-Mail verschickt. Dieser Workflow bleibt fuer manuelle Einsaetze
+  # (z.B. explain_match) per workflow_dispatch erhalten.
   workflow_dispatch:
     inputs:
       explain_match:
