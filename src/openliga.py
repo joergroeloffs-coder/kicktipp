@@ -63,6 +63,21 @@ def get_season_matches(league: str, season: int | None = None) -> list[Match]:
     return [_parse_match(m, league) for m in resp.json()]
 
 
+def get_upcoming_matches(leagues: list[str], within_days: int = 4) -> list[Match]:
+    """Kommende, noch nicht gespielte Partien der naechsten `within_days` Tage
+    ueber mehrere Ligen hinweg -- fuer die E-Mail-Vorschau, da ohne
+    Kicktipp-Login nicht bekannt ist, welche Spiele die eigene Gruppe
+    tatsaechlich tippt."""
+    now = dt.datetime.now(dt.timezone.utc)
+    horizon = now + dt.timedelta(days=within_days)
+    upcoming: list[Match] = []
+    for league in leagues:
+        for m in get_season_matches(league):
+            if not m.finished and m.kickoff and now <= m.kickoff <= horizon:
+                upcoming.append(m)
+    return sorted(upcoming, key=lambda m: m.kickoff)
+
+
 @dataclass
 class TableEntry:
     team: str
