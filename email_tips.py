@@ -2,7 +2,7 @@
 
 Da der automatische Kicktipp-Login an Cloudflares Bot-Schutz scheitert,
 wird hier NICHTS mehr bei Kicktipp eingetragen -- stattdessen werden die
-anstehenden Spiele (naechste paar Tage, ueber 1./2./3. Liga) neu berechnet
+anstehenden Spiele der 1. Bundesliga (naechste paar Tage) neu berechnet
 und als einfache Liste ausgegeben, die der Nutzer selbst bei Kicktipp
 eintraegt."""
 from __future__ import annotations
@@ -13,10 +13,11 @@ from src.openliga import LEAGUES, get_season_matches, get_table, get_upcoming_ma
 from src.predictor import predict_score
 
 WITHIN_DAYS = 4
+EMAIL_LEAGUES = ["bl1"]
 
 
 def main() -> int:
-    leagues = list(LEAGUES.keys())
+    leagues = EMAIL_LEAGUES
     upcoming = get_upcoming_matches(leagues, within_days=WITHIN_DAYS)
 
     if not upcoming:
