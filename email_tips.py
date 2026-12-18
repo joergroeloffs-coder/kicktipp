@@ -11,14 +11,26 @@ import datetime as dt
 
 from src.openliga import LEAGUES, get_season_matches, get_table, get_upcoming_matches
 from src.predictor import predict_score
+from src.teamnames import names_match
 
 WITHIN_DAYS = 4
 EMAIL_LEAGUES = ["bl1"]
+# Teams ausserhalb der 1. Bundesliga, deren Spiele trotzdem in die Mail sollen.
+EXTRA_TEAMS = ["Holstein Kiel", "FC St. Pauli"]
+
+
+def _wanted(match) -> bool:
+    if match.league in EMAIL_LEAGUES:
+        return True
+    return any(
+        names_match(team, match.home_team) or names_match(team, match.away_team)
+        for team in EXTRA_TEAMS
+    )
 
 
 def main() -> int:
-    leagues = EMAIL_LEAGUES
-    upcoming = get_upcoming_matches(leagues, within_days=WITHIN_DAYS)
+    leagues = list(LEAGUES.keys())
+    upcoming = [m for m in get_upcoming_matches(leagues, within_days=WITHIN_DAYS) if _wanted(m)]
 
     if not upcoming:
         print("Keine anstehenden Spiele in den naechsten "
